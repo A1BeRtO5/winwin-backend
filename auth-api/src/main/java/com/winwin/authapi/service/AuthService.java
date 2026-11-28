@@ -5,6 +5,7 @@ import com.winwin.authapi.dto.LoginRequest;
 import com.winwin.authapi.dto.RegisterRequest;
 import com.winwin.authapi.entity.User;
 import com.winwin.authapi.repository.UserRepository;
+import com.winwin.authapi.security.JwtService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;

@@ -6,7 +6,8 @@ import org.springframework.stereotype.Repository;
 
 import java.util.List;
 import java.util.UUID;
+
 @Repository
-public interface ProcessingLogRepository extends JpaRepository<ProcessingLogRepository, UUID> {
+public interface ProcessingLogRepository extends JpaRepository<ProcessingLog, UUID> {
     List<ProcessingLog> findByUserId(UUID userId);
 }
