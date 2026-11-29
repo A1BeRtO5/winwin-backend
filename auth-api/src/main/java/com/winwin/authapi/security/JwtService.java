@@ -32,13 +32,15 @@ public class JwtService {
     public String extractEmail(String token) {
         return parseClaims(token).getSubject();
     }
+
     public boolean isTokenValid(String token, String expectedEmail) {
         try {
-            Claims claims = parseClaims(token);
-            String subject = claims.getSubject();
-            Date expiration = claims.getExpiration();
+            Claims claims = parseClaims(token);       // перевіряє підпис, розпаковує токен в Claims
+            String subject = claims.getSubject();     // витягує поле email
+            Date expiration = claims.getExpiration(); // витягує дату й час, коли токен перестає діяти
 
             return subject != null && subject.equals(expectedEmail) && expiration != null && expiration.after(new Date());
+
         } catch (JwtException | IllegalArgumentException ex) {
             return false;
         }

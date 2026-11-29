@@ -1,0 +1,61 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: winwin-postgres
+    environment:
+      POSTGRES_DB: authdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"
+    # постійне сховище в середині контейнера
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+    # перевіряє, чи приймає Postgres підключення до authdb від вказаного користувача
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d authdb"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - winwin-net
+
+  auth-api:
+    build:
+      context: ./auth-api
+    container_name: winwin-auth-api
+    depends_on:
+      postgres:
+        # чекає, поки postgres пройде healthcheck і стане healthy, і лише тоді запускає auth-api
+        condition: service_healthy
+    ports:
+      - "8080:8080"
+    environment:
+      POSTGRES_URL: jdbc:postgresql://postgres:5432/authdb
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      JWT_SECRET: dev-jwt-secret-key-at-least-32-characters-long
+      INTERNAL_TOKEN: dev-internal-token
+      APP_DATA_API_URL: http://data-api:8081
+    networks:
+      - winwin-net
+
+  data-api:
+    build:
+      context: ./data-api
+    container_name: winwin-data-api
+    ports:
+      - "8081:8081"
+    environment:
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN:-dev-internal-token}
+    networks:
+      - winwin-net
+# зовнішнє сховище для бекапу
+volumes:
+  pgdata:
+
+networks:
+  winwin-net:
+    # стандартна ізольована мережа в межах одного Docker-хоста, де контейнери бачать одне одного за іменами сервісів
+    driver: bridge
